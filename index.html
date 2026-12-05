@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ресторан «Вкусно»: табло заказов</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{height:100dvh;overflow:hidden;background:#2b1408;color:#fff;font:16px/1.3 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+button{font-family:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;background:#d9480f;font-weight:700}
+.top small{display:block;font-weight:400;opacity:.9}
+#clock{font-size:24px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:8px;padding:8px 12px;background:#4a2410;flex-wrap:wrap}
+.b{border:0;border-radius:10px;padding:11px 16px;font:600 15px inherit;font-family:inherit;background:#f08c00;color:#1a0d00;cursor:pointer}
+.b.g{background:#ffffff22;color:#fff}.b.d{background:#d33;color:#fff}
+.cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;min-height:0}
+.col{border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:0;background:#3a1c0b}
+.col h2{margin:0;padding:10px 16px;font-size:clamp(18px,3vw,30px);text-transform:uppercase;letter-spacing:.04em}
+.c1 h2{background:#f08c00;color:#1a0d00}.c2 h2{background:#2f9e44}
+.list{flex:1;overflow:auto;padding:8px}
+.o{background:#ffffff14;border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer}
+.c2 .o{background:#2f9e4433;animation:p 1.4s ease-in-out 3}
+@keyframes p{50%{background:#2f9e4499}}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:clamp(22px,4vw,38px);font-weight:800}
+.h span{font-size:.4em;font-weight:500;opacity:.85}
+.it{display:flex;gap:10px;align-items:center;margin-top:8px}
+.it i{font-style:normal;font-size:clamp(30px,5vw,52px);line-height:1}
+.it b{display:block;font-size:clamp(15px,2.2vw,22px)}
+.it small{display:block;opacity:.75;font-size:clamp(11px,1.6vw,14px)}
+.x{display:none;float:right;border:0;background:#d33;color:#fff;border-radius:8px;padding:2px 10px;font-size:18px;cursor:pointer}
+.edit .x{display:inline-block}
+.empty{opacity:.45;padding:16px;font-size:20px}
+.mod{position:fixed;inset:0;background:#1d0d04;z-index:10;display:none;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.mh{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#4a2410}
+.mh input{flex:1;min-width:80px;padding:11px;border-radius:10px;border:0;font:inherit;background:#fff;color:#111}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;flex:none}
+.tab{flex:none;border:0;border-radius:20px;padding:8px 14px;background:#ffffff1f;color:#fff;font-size:15px;cursor:pointer}
+.tab.on{background:#f08c00;color:#1a0d00;font-weight:700}
+.gr{flex:1;overflow:auto;padding:4px 12px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+.dish{position:relative;background:#ffffff14;border-radius:14px;padding:12px;cursor:pointer;border:2px solid transparent}
+.dish.on{border-color:#f08c00;background:#f08c0026}
+.dish i{font-style:normal;font-size:44px;display:block}
+.dish b{display:block;margin-top:4px}.dish small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.dish em{font-style:normal;color:#ffc078;font-weight:700;font-size:13px;display:block;margin-top:4px}
+.q{position:absolute;top:8px;right:8px;background:#f08c00;color:#1a0d00;border-radius:20px;padding:2px 10px;font-weight:800;display:none}
+.dish.on .q{display:block}
+.mf{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:#4a2410}
+@media (max-height:520px){.top{padding:3px 14px}#clock{font-size:18px}.top small{display:none}.ctl{padding:5px 10px}.b{padding:7px 12px;font-size:14px}.cols{gap:8px;padding:8px}.col h2{padding:4px 12px;font-size:16px}.o{padding:8px;margin-bottom:6px}.it{margin-top:4px}.gr{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.dish{padding:8px}.dish i{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="top"><div>🍽️ Ресторан «Вкусно»<small>Табло заказов</small></div><div id="clock"></div></div>
+<div class="ctl" id="ctl">
+ <button class="b" onclick="openM()">＋ Новый заказ</button>
+ <button class="b g" id="clr" onclick="clr()">Очистить всё</button>
+ <button class="b g" onclick="panel(false)">Скрыть панель</button>
+</div>
+<div class="cols">
+ <div class="col c1"><h2>Готовим</h2><div class="list" id="l1"></div></div>
+ <div class="col c2"><h2>Готово</h2><div class="list" id="l2"></div></div>
+</div>
+
+<div class="mod" id="mod">
+ <div class="mh"><b>№</b><input id="no" placeholder="Номер заказа" autocomplete="off"><button class="b g" onclick="closeM()">✕</button></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="gr" id="gr"></div>
+ <div class="mf"><div id="sum">Ничего не выбрано</div><button class="b" onclick="send()">Отправить на кухню</button></div>
+</div>
+
+<script>
+var M=["Закуски","Супы","Горячее","Пицца и бургеры","Суши","Десерты","Напитки"];
+// [меню, картинка, название, цена, граммы, ккал, описание]
+var D=[
+[0,"🥗","Цезарь с курицей",390,250,320,"Романо, курица гриль, пармезан, сухарики"],
+[0,"🍟","Картофель фри",190,150,410,"Хрустящий, с соусом на выбор"],
+[0,"🧀","Сырные палочки",290,160,480,"Моцарелла в панировке, соус маринара"],
+[0,"🥖","Брускетта с томатами",260,140,230,"Чиабатта, томаты, базилик, оливковое масло"],
+[0,"🍤","Креветки темпура",450,180,360,"Королевские креветки, кисло-сладкий соус"],
+[0,"🥙","Греческий салат",340,230,210,"Огурцы, томаты, фета, маслины"],
+[1,"🍲","Борщ со сметаной",280,350,190,"Говядина, свёкла, чесночная пампушка"],
+[1,"🍜","Том-ям",490,380,320,"Креветки, кокосовое молоко, лемонграсс"],
+[1,"🥘","Солянка сборная",330,350,280,"Копчёности, маслины, лимон"],
+[1,"🥣","Крем-суп грибной",310,300,260,"Шампиньоны, сливки, гренки"],
+[1,"🍜","Рамен с курицей",420,450,420,"Лапша, яйцо, нори, бульон"],
+[2,"🥩","Стейк рибай",1450,300,720,"Мраморная говядина, овощи гриль"],
+[2,"🍗","Курица гриль",460,320,480,"Куриное бедро, картофель по-деревенски"],
+[2,"🍝","Паста карбонара",430,300,610,"Спагетти, бекон, желток, пармезан"],
+[2,"🥟","Пельмени домашние",350,250,520,"Говядина и свинина, сметана"],
+[2,"🍛","Плов узбекский",390,320,640,"Баранина, рис, морковь, зира"],
+[2,"🐟","Лосось на гриле",890,220,410,"Стейк лосося, соус терияки, овощи"],
+[3,"🍕","Пицца Маргарита",450,450,780,"Томатный соус, моцарелла, базилик"],
+[3,"🍕","Пицца Пепперони",540,480,920,"Пикантная пепперони, моцарелла"],
+[3,"🍔","Чизбургер",360,260,610,"Говяжья котлета, чеддер, соус"],
+[3,"🍔","Двойной бургер",490,380,880,"Две котлеты, бекон, маринованные огурцы"],
+[3,"🌭","Хот-дог классический",190,200,420,"Сосиска, булочка, горчица, кетчуп"],
+[3,"🌯","Шаурма куриная",270,330,560,"Лаваш, курица, овощи, чесночный соус"],
+[4,"🍣","Нигири с лососем (2 шт)",230,60,110,"Рис, свежий лосось"],
+[4,"🍙","Ролл Филадельфия",420,230,380,"Лосось, сливочный сыр, огурец"],
+[4,"🍱","Сет «Токио» (24 шт)",1390,720,1250,"Филадельфия, калифорния, маки"],
+[4,"🍤","Ролл с креветкой темпура",390,220,420,"Креветка, авокадо, унаги-соус"],
+[4,"🥢","Вок с курицей",380,350,540,"Яичная лапша, овощи, соус терияки"],
+[5,"🍰","Чизкейк Нью-Йорк",320,140,430,"Сливочный сыр, ягодный соус"],
+[5,"🍩","Пончик с глазурью",120,80,310,"Ванильная глазурь, посыпка"],
+[5,"🍦","Мороженое (3 шарика)",210,150,260,"Пломбир, шоколад, клубника"],
+[5,"🥞","Блины с мёдом",230,200,390,"Тонкие блины, мёд, сметана"],
+[5,"🧁","Маффин шоколадный",150,110,360,"Тёмный шоколад, внутри крем"],
+[5,"🍫","Шоколадный фондан",340,120,450,"Тёплый, с жидкой серединой"],
+[6,"☕","Капучино",190,300,120,"Эспрессо, молочная пена"],
+[6,"🍵","Чай зелёный",150,400,2,"Листовой чай, чайник на двоих"],
+[6,"🥤","Домашний лимонад",210,400,140,"Лимон, мята, содовая"],
+[6,"🧃","Свежевыжатый сок",250,300,130,"Апельсин или яблоко"],
+[6,"🥛","Милкшейк ванильный",260,350,380,"Пломбир, молоко, сливки"],
+[6,"💧","Вода минеральная",90,500,0,"Газированная или без газа"]
+];
+var L=[],cart={},tab=0,edit=true,clrT=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){try{L=JSON.parse(localStorage.getItem("rq")||"[]")}catch(e){L=[]}}
+function save(){try{localStorage.setItem("rq",JSON.stringify(L))}catch(e){}}
+function unit(d){return d[0]==6?" мл":" г"}
+function total(it){return it.reduce(function(s,x){return s+D[x.i][3]*x.q},0)}
+function draw(){
+ function mk(s,t){var h=L.map(function(o,k){return o.s==s?o:null}).filter(Boolean).map(function(o){var k=L.indexOf(o);
+  return '<div class="o" data-i="'+k+'"><div class="h"><span><button class="x" data-d="'+k+'">×</button></span><b>№ '+esc(o.n)+'</b><span>'+total(o.it)+' ₽</span></div>'+
+  o.it.map(function(x){var d=D[x.i];return '<div class="it"><i>'+d[1]+'</i><div><b>'+esc(d[2])+(x.q>1?' ×'+x.q:'')+'</b><small>'+d[4]+unit(d)+' · '+d[5]+' ккал · '+esc(d[6])+'</small></div></div>'}).join("")+'</div>'}).join("");
+  return h||'<div class="empty">'+t+'</div>'}
+ $("l1").innerHTML=mk(0,"Нет заказов");$("l2").innerHTML=mk(1,"Пока пусто")}
+function nextNo(){var m=0;L.forEach(function(o){var n=parseInt(o.n,10);if(n>m)m=n});return String(m+1)}
+function openM(){cart={};$("no").value=nextNo();tab=0;tabs();grid();sum();$("mod").style.display="flex"}
+function closeM(){$("mod").style.display="none"}
+function tabs(){$("tabs").innerHTML=M.map(function(m,i){return '<button class="tab'+(i==tab?' on':'')+'" data-t="'+i+'">'+m+'</button>'}).join("")}
+function grid(){$("gr").innerHTML=D.map(function(d,i){if(d[0]!=tab)return"";var q=cart[i]||0;
+ return '<div class="dish'+(q?' on':'')+'" data-a="'+i+'"><span class="q" data-m="'+i+'">'+q+' · −</span><i>'+d[1]+'</i><b>'+esc(d[2])+'</b><small>'+esc(d[6])+'</small><small>'+d[4]+unit(d)+' · '+d[5]+' ккал</small><em>'+d[3]+' ₽</em></div>'}).join("")}
+function sum(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*D[k][3]}$("sum").textContent=n?("Позиций: "+n+" · "+t+" ₽"):"Ничего не выбрано"}
+$("tabs").onclick=function(e){var t=e.target.closest("[data-t]");if(t){tab=+t.dataset.t;tabs();grid()}};
+$("gr").onclick=function(e){
+ var m=e.target.closest("[data-m]");
+ if(m){var i=m.dataset.m;cart[i]--;if(cart[i]<=0)delete cart[i];grid();sum();return}
+ var a=e.target.closest("[data-a]");if(a){var j=a.dataset.a;cart[j]=(cart[j]||0)+1;grid();sum()}};
+function send(){var no=$("no").value.trim(),it=[];for(var k in cart)it.push({i:+k,q:cart[k]});
+ if(!no||!it.length){$("sum").textContent="Укажите номер и выберите блюда";return}
+ L.push({n:no,s:0,it:it});save();draw();closeM()}
+function clr(){var b=$("clr");if(!L.length)return;
+ if(clrT){clearTimeout(clrT);clrT=0;L=[];save();draw();b.textContent="Очистить всё";b.classList.remove("d");return}
+ b.textContent="Нажмите ещё раз";b.classList.add("d");clrT=setTimeout(function(){clrT=0;b.textContent="Очистить всё";b.classList.remove("d")},3000)}
+function panel(v){edit=v;$("ctl").style.display=v?"flex":"none";document.body.classList.toggle("edit",v)}
+document.addEventListener("click",function(e){
+ var d=e.target.closest("[data-d]");if(d){L.splice(+d.dataset.d,1);save();draw();return}
+ var o=e.target.closest(".o");
+ if(o&&o.parentNode.id=="l1"){var x=L[+o.dataset.i];x.s=1;L.splice(L.indexOf(x),1);L.push(x);save();draw()}});
+$("clock").addEventListener("dblclick",function(){panel(true)});
+$("clock").addEventListener("touchend",function(){var n=Date.now();if(this.l&&n-this.l<400)panel(true);this.l=n});
+function tick(){var d=new Date();$("clock").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+setInterval(tick,10000);tick();load();draw();panel(true);
+</script>
+</body>
+</html>
